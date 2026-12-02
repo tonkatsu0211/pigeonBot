@@ -1460,13 +1460,13 @@ client.on("messageCreate", async message => {
       await message.react("<:uyuyu:1557651030966149180>");
       await message.reply("うゆゆ<:uyuyu:1557651030966149180>");
     }
-    if(/[\s\S]*3[\s\S]*3[\s\S]*4[\s\S]*/.test(message.content)) {
-      console.log("阪神検出");
-      await message.react("<:hanshin_1:1577534808114987119>");
-      await message.react("<:hanshin_2:1577534810157482095>");
-      await message.react("<:kakutei:1577534812326203492>");
-      await message.reply("な阪関無")
-    }
+  }
+  if(/[\s\S]*3[\s\S]*3[\s\S]*4[\s\S]*/.test(message.content)) {
+    console.log("阪神検出");
+    await message.react("<:hanshin_1:1577534808114987119>");
+    await message.react("<:hanshin_2:1577534810157482095>");
+    await message.react("<:kakutei:1577534812326203492>");
+    await message.reply("な阪関無")
   }
 });
 
