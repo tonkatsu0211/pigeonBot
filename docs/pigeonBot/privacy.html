@@ -22,7 +22,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <p>本Botは、機能を提供するために、Discordから次の情報を受け取ります。</p>
 <ul>
 <li><strong>スラッシュコマンドの入力内容</strong>: <code style="font-family:ui-monospace,monospace">/finish</code> の残り点数・ブル・アウトの設定、<code style="font-family:ui-monospace,monospace">/dice</code> のサイコロの指定など</li>
-<li><strong>メッセージの内容</strong>: 本Botが閲覧できるチャンネルに投稿されたメッセージ(Botによる投稿を除く)。特定の言葉(「ぽっぽ」「鳩」「うゆゆ」)を含むかどうかを確認するために、メッセージ本文を読み取ります。</li>
+<li><strong>メッセージの内容</strong>: 本Botが閲覧できるチャンネルに投稿されたメッセージ(Botによる投稿を除く)。機能に使う特定の言葉などを含むかどうかを確認するために、メッセージ本文を読み取ります。</li>
 <li>上記に付随して、Discordが提供する投稿者・サーバー・チャンネルの識別情報(Botの動作の過程で一時的に扱います)</li>
 </ul>
 <p>本Botは、メールアドレス、IPアドレス、位置情報、決済情報などは取得しません。</p>
@@ -36,7 +36,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <p>上記以外の目的で情報を使用しません。</p>
 
 <h2>3. 情報の保存</h2>
-<p>本Botは、メッセージの内容、コマンドの内容、ユーザーに関する情報をデータベース等に保存しません。読み取ったメッセージは、特定の言葉を含むかどうかの判定にのみ使い、判定後は破棄します。</p>
+<p>本Botは、メッセージの内容、コマンドの内容、ユーザーに関する情報をデータベース等に保存しません。読み取ったメッセージは、特定の言葉などを含むかどうかの判定にのみ使い、判定後は破棄します。</p>
 <p>運営者の管理するサーバーの実行ログには、動作確認や不具合調査のため、「特定の言葉を検出した」という事実や、<code style="font-family:ui-monospace,monospace">/finish</code> の入力条件(残り点数など)が記録されることがあります。メッセージの本文や投稿者の情報を意図して記録することはありません。</p>
 
 <h2>4. 第三者への提供</h2>
