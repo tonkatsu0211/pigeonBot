@@ -1465,7 +1465,6 @@ client.on("messageCreate", async message => {
     console.log("阪神検出");
     await message.react("<:hanshin_1:1577534808114987119>");
     await message.react("<:hanshin_2:1577534810157482095>");
-    await message.react("<:kakutei:1577534812326203492>");
     await message.reply("な阪関無")
   }
 });
