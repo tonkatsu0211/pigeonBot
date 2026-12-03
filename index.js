@@ -1471,7 +1471,7 @@ client.on("messageCreate", async message => {
     .replace(/\p{Extended_Pictographic}/gu, "")
     .replace(/\p{Emoji_Modifier}/gu, "")
     .replace(/\uFE0F|\uFE0E|\u200D/g, "");
-  if(/[\s\S]*3[\s\S]*3[\s\S]*4[\s\S]*/.test(cont)) {
+  if(/[\s\S]*3[\s\S]*3[\s\S]*4[\s\S]*/.test(cont) || /[\s\S]*阪神[\s\S]*/.test(cont)) {
     console.log("阪神検出");
     await message.react("<:hanshin_1:1577534808114987119>");
     await message.react("<:hanshin_2:1577534810157482095>");
