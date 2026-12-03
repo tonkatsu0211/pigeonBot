@@ -1462,11 +1462,15 @@ client.on("messageCreate", async message => {
     }
   }
   const cont = message.content
+    .normalize("NFKC")
     .replace(/<a?:\w+:\d+>/g, "")
     .replace(/<@!?\d+>/g, "")
     .replace(/<@&\d+>/g, "")
     .replace(/<#\d+>/g, "")
     .replace(/<t:\d+(?::[tTdDfFR])?>/g, "")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\p{Emoji_Modifier}/gu, "")
+    .replace(/\uFE0F|\uFE0E|\u200D/g, "");
   if(/[\s\S]*3[\s\S]*3[\s\S]*4[\s\S]*/.test(cont)) {
     console.log("阪神検出");
     await message.react("<:hanshin_1:1577534808114987119>");
