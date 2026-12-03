@@ -21,7 +21,7 @@ const TOKEN = process.env.DISCORD_TOKEN;
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const GUILD_ID = process.env.DISCORD_GUILD_ID;
 
-console.log("ぽっぽ v1.2.2");
+console.log("ぽっぽ v1.2.3");
 
 let lastTick = Date.now();
 setInterval(() => {
@@ -1461,7 +1461,13 @@ client.on("messageCreate", async message => {
       await message.reply("うゆゆ<:uyuyu:1557651030966149180>");
     }
   }
-  if(/[\s\S]*3[\s\S]*3[\s\S]*4[\s\S]*/.test(message.content)) {
+  const cont = message.content
+    .replace(/<a?:\w+:\d+>/g, "")
+    .replace(/<@!?\d+>/g, "")
+    .replace(/<@&\d+>/g, "")
+    .replace(/<#\d+>/g, "")
+    .replace(/<t:\d+(?::[tTdDfFR])?>/g, "")
+  if(/[\s\S]*3[\s\S]*3[\s\S]*4[\s\S]*/.test(cont)) {
     console.log("阪神検出");
     await message.react("<:hanshin_1:1577534808114987119>");
     await message.react("<:hanshin_2:1577534810157482095>");
