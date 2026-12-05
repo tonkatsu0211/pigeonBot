@@ -127,6 +127,9 @@ body{display:flex;flex-direction:column}
 </style>
 </head>
 <body>
+<div style="position:fixed;z-index:999999;top:0;left:0;background:red;color:white;padding:20px;font-size:20px">
+  STREAM HTML LOADED
+</div>
 <div id="status">Discordに接続しています...</div>
 <iframe id="iframe" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe>
 <script type="module">
