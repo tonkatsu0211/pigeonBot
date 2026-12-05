@@ -16,10 +16,22 @@ const {
   listGames,
   calculateHandicap
 } = require("./handicap");
+const { Pool } = require("pg");
 
 const TOKEN = process.env.DISCORD_TOKEN;
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const GUILD_ID = process.env.DISCORD_GUILD_ID;
+const DATABASE_URL = process.env.DATABASE_URL;
+
+const pool = new Pool({
+  connectionString: DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false
+  },
+  max: 3,
+  connectionTimeoutMillis: 1000,
+  statement_timeout: 1500
+});
 
 console.log("ぽっぽ v1.2.3");
 
@@ -1067,15 +1079,13 @@ const stream = new SlashCommandBuilder()
       .setName("url")
       .setDescription("表示するWebサイトのURL")
       .setRequired(true)
+      .setMaxLength(2048)
   )
   .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall,
-    ApplicationIntegrationType.UserInstall
+    ApplicationIntegrationType.GuildInstall
   )
   .setContexts(
-    InteractionContextType.Guild,
-    InteractionContextType.BotDM,
-    InteractionContextType.PrivateChannel
+    InteractionContextType.Guild
   );
 
 const handicapGames = ["301", "501", "701", "901", "1101", "1501", "cricket"];
@@ -1256,6 +1266,83 @@ client.on("interactionCreate", async interaction => {
     await interaction.editReply({
       embeds: [embed]
     });
+  } else if (interaction.commandName === "stream") {
+    if (!interaction.guildId || !interaction.channelId) {
+      await interaction.reply({
+        content: "サーバーのチャンネル内で実行してください。",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+
+    const input = interaction.options.getString("url", true).trim();
+
+    let target;
+
+    try {
+      target = new URL(input);
+    } catch {
+      await interaction.reply({
+        content: "URLの形式が正しくありません。",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+
+    if (
+      target.protocol !== "https:" ||
+      target.username ||
+      target.password
+    ) {
+      await interaction.reply({
+        content: "HTTPS形式のURLを指定してください。",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `https://discord.com/api/v10/interactions/${interaction.id}/${interaction.token}/callback`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            type: 12
+          })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          `Activity起動失敗: ${response.status} ${await response.text()}`
+        );
+      }
+
+      await pool.query(
+        `INSERT INTO stream_targets
+          (channel_id, url, updated_by, updated_at)
+         VALUES ($1, $2, $3, NOW())
+         ON CONFLICT (channel_id)
+         DO UPDATE SET
+          url = EXCLUDED.url,
+          updated_by = EXCLUDED.updated_by,
+          updated_at = NOW()`,
+        [
+          interaction.channelId,
+          target.toString(),
+          interaction.user.id
+        ]
+      );
+
+      console.log(
+        `[Stream] channel=${interaction.channelId} url=${target.toString()}`
+      );
+    } catch (error) {
+      console.error("[Stream] エラー:", error);
+    }
   } else if (interaction.commandName === "dice") {
     const diceType = interaction.options.getString("dice", true).trim();
     const ddMatch = diceType.match(/^dd(\d+)$/i);
@@ -1499,9 +1586,25 @@ client.on("messageCreate", async message => {
   }
 });
 
-registerCommands()
-  .then(() => client.login(TOKEN))
-  .catch(error => {
-    console.error(error);
-    process.exit(1);
-  });
+async function start() {
+  if (!DATABASE_URL) {
+    throw new Error("DATABASE_URLを設定してください。");
+  }
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS stream_targets (
+      channel_id TEXT PRIMARY KEY,
+      url TEXT NOT NULL,
+      updated_by TEXT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await registerCommands();
+  await client.login(TOKEN);
+}
+
+start().catch(error => {
+  console.error(error);
+  process.exit(1);
+});
