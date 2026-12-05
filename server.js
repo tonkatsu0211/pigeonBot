@@ -133,52 +133,27 @@ body{display:flex;flex-direction:column}
 const status = document.getElementById("status");
 const frame = document.getElementById("iframe");
 
-status.textContent = "SDKを読み込んでいます...";
-
-try {
-  const { DiscordSDK } = await import("/stream-sdk/index.mjs");
-
-  status.textContent = "Discordに接続しています...";
-
-  const discordSdk = new DiscordSDK(${clientId});
-
-  await discordSdk.ready();
-
-  status.textContent = "Discord接続成功。チャンネル情報を取得しています...";
-
-  const channelId = discordSdk.channelId;
-
-  if (!channelId) {
-    throw new Error("チャンネルIDを取得できませんでした。");
-  }
-
-  const response = await fetch(
-    "/api/stream?channel_id=" + encodeURIComponent(channelId),
-    { cache: "no-store" }
-  );
-
-  if (!response.ok) {
-    throw new Error("URL取得失敗: HTTP " + response.status);
-  }
-
-  const data = await response.json();
-
-  frame.src = data.url;
-  status.textContent = "表示中: " + data.url;
-} catch (error) {
-  status.textContent = "エラー: " + error.message;
-  console.error("[Stream Activity]", error);
-}
+let discordSdk;
 
 async function start() {
   try {
+    status.textContent = "SDKを読み込んでいます...";
+
+    const { DiscordSDK } = await import("/stream-sdk/index.mjs");
+
+    discordSdk = new DiscordSDK(${clientId});
+
+    status.textContent = "Discordに接続しています...";
+
     await discordSdk.ready();
 
     const channelId = discordSdk.channelId;
 
     if (!channelId) {
-      throw new Error("チャンネル情報を取得できませんでした。");
+      throw new Error("チャンネルIDを取得できませんでした。");
     }
+
+    status.textContent = "配信URLを取得しています...";
 
     const response = await fetch(
       "/api/stream?channel_id=" + encodeURIComponent(channelId),
@@ -186,24 +161,16 @@ async function start() {
     );
 
     if (!response.ok) {
-      throw new Error(
-        response.status === 404
-          ? "このチャンネルには配信URLが設定されていません。"
-          : "配信URLの取得に失敗しました。"
-      );
+      throw new Error("URL取得失敗: HTTP " + response.status);
     }
 
     const data = await response.json();
 
-    if (!data.url) {
-      throw new Error("配信URLが見つかりません。");
-    }
-
     frame.src = data.url;
     status.textContent = "表示中: " + data.url;
   } catch (error) {
-    status.textContent = error.message || "接続に失敗しました。";
-    console.error(error);
+    status.textContent = "エラー: " + error.message;
+    console.error("[Stream Activity]", error);
   }
 }
 
