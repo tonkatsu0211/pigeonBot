@@ -130,11 +130,45 @@ body{display:flex;flex-direction:column}
 <div id="status">Discordに接続しています...</div>
 <iframe id="iframe" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe>
 <script type="module">
-import { DiscordSDK } from "/stream-sdk/index.mjs";
-
 const status = document.getElementById("status");
 const frame = document.getElementById("iframe");
-const discordSdk = new DiscordSDK(${clientId});
+
+status.textContent = "SDKを読み込んでいます...";
+
+try {
+  const { DiscordSDK } = await import("/stream-sdk/index.mjs");
+
+  status.textContent = "Discordに接続しています...";
+
+  const discordSdk = new DiscordSDK(${clientId});
+
+  await discordSdk.ready();
+
+  status.textContent = "Discord接続成功。チャンネル情報を取得しています...";
+
+  const channelId = discordSdk.channelId;
+
+  if (!channelId) {
+    throw new Error("チャンネルIDを取得できませんでした。");
+  }
+
+  const response = await fetch(
+    "/api/stream?channel_id=" + encodeURIComponent(channelId),
+    { cache: "no-store" }
+  );
+
+  if (!response.ok) {
+    throw new Error("URL取得失敗: HTTP " + response.status);
+  }
+
+  const data = await response.json();
+
+  frame.src = data.url;
+  status.textContent = "表示中: " + data.url;
+} catch (error) {
+  status.textContent = "エラー: " + error.message;
+  console.error("[Stream Activity]", error);
+}
 
 async function start() {
   try {
