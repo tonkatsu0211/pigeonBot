@@ -1180,25 +1180,32 @@ process.on("unhandledRejection", error => {
 client.on("error", error => console.error("client error:", error));
 
 async function registerCommands() {
-  if (GUILD_ID) {
-    await rest.put(
-      Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID),
-      {
-        body: [help.toJSON(), finish.toJSON(), dice.toJSON(), ping.toJSON(), stream.toJSON()]
-      }
-    );
+  const route = GUILD_ID
+    ? Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID)
+    : Routes.applicationCommands(CLIENT_ID);
 
-    console.log("ギルドコマンドを登録しました。");
-  } else {
-    await rest.put(
-      Routes.applicationCommands(CLIENT_ID),
-      {
-        body: [help.toJSON(), finish.toJSON(), dice.toJSON(), ping.toJSON(), stream.toJSON()]
-      }
-    );
+  const existingCommands = await rest.get(route);
+  const entryPoint = existingCommands.find(command => command.type === 4);
 
-    console.log("グローバルコマンドを登録しました。");
+  const body = [
+    help.toJSON(),
+    finish.toJSON(),
+    dice.toJSON(),
+    ping.toJSON(),
+    stream.toJSON()
+  ];
+
+  if (entryPoint) {
+    body.push(entryPoint);
   }
+
+  await rest.put(route, { body });
+
+  console.log(
+    GUILD_ID
+      ? "ギルドコマンドを登録しました。"
+      : "グローバルコマンドを登録しました。"
+  );
 }
 
 client.once("clientReady", () => {
