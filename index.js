@@ -1468,6 +1468,7 @@ client.on("messageCreate", async message => {
     .replace(/<@&\d+>/g, "")
     .replace(/<#\d+>/g, "")
     .replace(/<t:\d+(?::[tTdDfFR])?>/g, "")
+    .replace(/https?:\/\/[^\s<>"']+/gi, "")
     .replace(/\p{Extended_Pictographic}/gu, "")
     .replace(/\p{Emoji_Modifier}/gu, "")
     .replace(/\uFE0F|\uFE0E|\u200D/g, "");
