@@ -25,9 +25,6 @@ const DATABASE_URL = process.env.DATABASE_URL;
 
 const pool = new Pool({
   connectionString: DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false
-  },
   max: 3,
   connectionTimeoutMillis: 1000,
   statement_timeout: 1500
