@@ -1059,6 +1059,25 @@ const ping = new SlashCommandBuilder()
     InteractionContextType.PrivateChannel
   );
 
+const stream = new SlashCommandBuilder()
+  .setName("stream")
+  .setDescription("指定したURLをDiscord Activityで表示します")
+  .addStringOption(option =>
+    option
+      .setName("url")
+      .setDescription("表示するWebサイトのURL")
+      .setRequired(true)
+  )
+  .setIntegrationTypes(
+    ApplicationIntegrationType.GuildInstall,
+    ApplicationIntegrationType.UserInstall
+  )
+  .setContexts(
+    InteractionContextType.Guild,
+    InteractionContextType.BotDM,
+    InteractionContextType.PrivateChannel
+  );
+
 const handicapGames = ["301", "501", "701", "901", "1101", "1501", "cricket"];
 
 const singlesRatings = ["1人目のレーティング", "2人目のレーティング"];
@@ -1156,7 +1175,7 @@ async function registerCommands() {
     await rest.put(
       Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID),
       {
-        body: [help.toJSON(), finish.toJSON(), dice.toJSON(), ping.toJSON()]
+        body: [help.toJSON(), finish.toJSON(), dice.toJSON(), ping.toJSON(), stream.toJSON()]
       }
     );
 
@@ -1165,7 +1184,7 @@ async function registerCommands() {
     await rest.put(
       Routes.applicationCommands(CLIENT_ID),
       {
-        body: [help.toJSON(), finish.toJSON(), dice.toJSON(), ping.toJSON()]
+        body: [help.toJSON(), finish.toJSON(), dice.toJSON(), ping.toJSON(), stream.toJSON()]
       }
     );
 
