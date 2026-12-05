@@ -25,9 +25,11 @@ const DATABASE_URL = process.env.DATABASE_URL;
 
 const pool = new Pool({
   connectionString: DATABASE_URL,
-  max: 3,
-  connectionTimeoutMillis: 1000,
-  statement_timeout: 1500
+  max: 2,
+  connectionTimeoutMillis: 15000,
+  idleTimeoutMillis: 30000,
+  keepAlive: true,
+  statement_timeout: 10000
 });
 
 console.log("ぽっぽ v1.2.3");
@@ -1594,7 +1596,12 @@ async function start() {
   if (!DATABASE_URL) {
     throw new Error("DATABASE_URLを設定してください。");
   }
+  
+  console.log("[DB] Neonへの接続を確認しています...");
 
+  await pool.query("SELECT 1");
+  
+  console.log("[DB] Neonへの接続に成功しました。");
   await pool.query(`
     CREATE TABLE IF NOT EXISTS stream_targets (
       channel_id TEXT PRIMARY KEY,
