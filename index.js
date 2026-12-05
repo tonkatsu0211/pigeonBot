@@ -1302,6 +1302,22 @@ client.on("interactionCreate", async interaction => {
     }
 
     try {
+      await pool.query(
+        `INSERT INTO stream_targets
+          (channel_id, url, updated_by, updated_at)
+         VALUES ($1, $2, $3, NOW())
+         ON CONFLICT (channel_id)
+         DO UPDATE SET
+          url = EXCLUDED.url,
+          updated_by = EXCLUDED.updated_by,
+          updated_at = NOW()`,
+        [
+          interaction.channelId,
+          target.toString(),
+          interaction.user.id
+        ]
+      );
+
       const response = await fetch(
         `https://discord.com/api/v10/interactions/${interaction.id}/${interaction.token}/callback`,
         {
@@ -1321,27 +1337,18 @@ client.on("interactionCreate", async interaction => {
         );
       }
 
-      await pool.query(
-        `INSERT INTO stream_targets
-          (channel_id, url, updated_by, updated_at)
-         VALUES ($1, $2, $3, NOW())
-         ON CONFLICT (channel_id)
-         DO UPDATE SET
-          url = EXCLUDED.url,
-          updated_by = EXCLUDED.updated_by,
-          updated_at = NOW()`,
-        [
-          interaction.channelId,
-          target.toString(),
-          interaction.user.id
-        ]
-      );
-
       console.log(
         `[Stream] channel=${interaction.channelId} url=${target.toString()}`
       );
     } catch (error) {
       console.error("[Stream] エラー:", error);
+
+      if (!interaction.replied && !interaction.deferred) {
+        await interaction.reply({
+          content: "URLの保存またはActivityの起動に失敗しました。",
+          flags: MessageFlags.Ephemeral
+        }).catch(console.error);
+      }
     }
   } else if (interaction.commandName === "dice") {
     const diceType = interaction.options.getString("dice", true).trim();
