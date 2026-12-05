@@ -109,6 +109,176 @@ const server = http.createServer(async (req, res) => {
     return res.end("ok");
   }
 
+    if (pathname === "/stream") {
+    const clientId = JSON.stringify(process.env.DISCORD_CLIENT_ID || "");
+
+    const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ぽっぽ Stream</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#111;color:#fff;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+#status{padding:12px 16px;background:#202020;font-size:14px}
+#iframe{border:0;width:100%;height:100%;flex:1;background:#fff}
+</style>
+</head>
+<body>
+<div id="status">Discordに接続しています...</div>
+<iframe id="iframe" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe>
+<script type="module">
+import { DiscordSDK } from "/stream-sdk/index.mjs";
+
+const status = document.getElementById("status");
+const frame = document.getElementById("iframe");
+const discordSdk = new DiscordSDK(${clientId});
+
+async function start() {
+  try {
+    await discordSdk.ready();
+
+    const channelId = discordSdk.channelId;
+
+    if (!channelId) {
+      throw new Error("チャンネル情報を取得できませんでした。");
+    }
+
+    const response = await fetch(
+      "/api/stream?channel_id=" + encodeURIComponent(channelId),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 404
+          ? "このチャンネルには配信URLが設定されていません。"
+          : "配信URLの取得に失敗しました。"
+      );
+    }
+
+    const data = await response.json();
+
+    if (!data.url) {
+      throw new Error("配信URLが見つかりません。");
+    }
+
+    frame.src = data.url;
+    status.textContent = "表示中: " + data.url;
+  } catch (error) {
+    status.textContent = error.message || "接続に失敗しました。";
+    console.error(error);
+  }
+}
+
+start();
+</script>
+</body>
+</html>`;
+
+    res.writeHead(200, {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store"
+    });
+
+    res.end(req.method === "HEAD" ? undefined : html);
+    return;
+  }
+
+  if (pathname === "/api/stream") {
+    const channelId = url.searchParams.get("channel_id");
+
+    if (!channelId || !/^\d{17,20}$/.test(channelId)) {
+      res.writeHead(400, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+      });
+      res.end(req.method === "HEAD" ? undefined : JSON.stringify({
+        error: "invalid_channel_id"
+      }));
+      return;
+    }
+
+    try {
+      const result = await streamPool.query(
+        "SELECT url FROM stream_targets WHERE channel_id = $1",
+        [channelId]
+      );
+
+      if (result.rowCount === 0) {
+        res.writeHead(404, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store"
+        });
+        res.end(req.method === "HEAD" ? undefined : JSON.stringify({
+          error: "not_found"
+        }));
+        return;
+      }
+
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+      });
+
+      res.end(req.method === "HEAD" ? undefined : JSON.stringify({
+        url: result.rows[0].url
+      }));
+    } catch (error) {
+      console.error("[Stream API] エラー:", error);
+
+      res.writeHead(500, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+      });
+
+      res.end(req.method === "HEAD" ? undefined : JSON.stringify({
+        error: "internal_error"
+      }));
+    }
+
+    return;
+  }
+
+  if (pathname.startsWith("/stream-sdk/")) {
+    const sdkRoot = path.join(
+      __dirname,
+      "node_modules",
+      "@discord",
+      "embedded-app-sdk",
+      "output"
+    );
+
+    const relativePath = pathname.slice("/stream-sdk/".length);
+    const filePath = path.resolve(sdkRoot, relativePath);
+
+    if (!filePath.startsWith(sdkRoot + path.sep)) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
+
+    try {
+      const data = await fsp.readFile(filePath);
+
+      res.writeHead(200, {
+        "Content-Type": filePath.endsWith(".mjs")
+          ? "text/javascript; charset=utf-8"
+          : "application/octet-stream",
+        "Cache-Control": "public, max-age=3600"
+      });
+
+      res.end(req.method === "HEAD" ? undefined : data);
+    } catch {
+      res.writeHead(404);
+      res.end();
+    }
+
+    return;
+  }
+  
   try {
     const r = await resolve(pathname);
 
