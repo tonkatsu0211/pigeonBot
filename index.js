@@ -57,8 +57,8 @@ const client = new Client({
 
 const finishPriority = {
   master: {
-    "BULL": 200,
-    "D16": 170,
+    "BULL": 195,
+    "D16": 180,
     "D20": 150,
     "D18": 129,
     "D19": 118,
@@ -67,7 +67,7 @@ const finishPriority = {
     "T19": 130,
     "T18": 119,
     "T17": 106,
-    "T16": 150,
+    "T16": 170,
     "T15": 95,
     "D12": 116,
     "D14": 114,
