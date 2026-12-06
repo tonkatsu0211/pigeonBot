@@ -1273,6 +1273,11 @@ client.on("interactionCreate", async interaction => {
       embeds: [embed]
     });
   } else if (interaction.commandName === "stream") {
+    console.log(
+      "[Stream] interaction受信:",
+      Date.now() - interaction.createdTimestamp,
+      "ms"
+    );
     if (!interaction.guildId || !interaction.channelId) {
       await interaction.reply({
         content: "サーバーのチャンネル内で実行してください。",
