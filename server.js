@@ -113,8 +113,10 @@ const server = http.createServer(async (req, res) => {
     pathname === "/stream" ||
     (pathname === "/" && url.searchParams.has("frame_id"))
   ) {
-    const clientId = JSON.stringify(process.env.DISCORD_CLIENT_ID || "");
+    console.log("[Stream] Activity HTML配信:", pathname, url.searchParams.get("frame_id"));
 
+    const clientId = JSON.stringify(process.env.DISCORD_CLIENT_ID || "");
+      
     const html = `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -301,6 +303,8 @@ start();
     return;
   }
   
+  console.log("[HTTP] 通常ページとして処理:", pathname, url.searchParams.get("frame_id"));
+
   try {
     const r = await resolve(pathname);
 
