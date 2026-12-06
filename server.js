@@ -138,7 +138,9 @@ body{display:flex;flex-direction:column}
 <div id="status">Discordに接続しています...</div>
 <iframe id="iframe" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe>
 <script type="module">
+console.log("[Stream Activity] JavaScript実行開始");
 const status = document.getElementById("status");
+status.textContent = "JavaScriptを実行しています...";
 const frame = document.getElementById("iframe");
 
 let discordSdk;
@@ -206,7 +208,7 @@ start();
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store"
     });
-
+    console.log("[Stream] HTML送信:", html.length, "bytes");
     res.end(req.method === "HEAD" ? undefined : html);
     return;
   }
