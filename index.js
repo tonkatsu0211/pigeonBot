@@ -32,7 +32,7 @@ const pool = new Pool({
   statement_timeout: 10000
 });
 
-console.log("ぽっぽ v1.2.4");
+console.log("ぽっぽ v1.2.5");
 
 let lastTick = Date.now();
 setInterval(() => {
@@ -143,6 +143,7 @@ const firstDartPriority = {
 const goodRemainingBonus = {
   64: 75,
   82: 75,
+  92: 73,
   83: 70,
   89: 70,
   98: 70,
@@ -150,8 +151,8 @@ const goodRemainingBonus = {
   104: 70,
   107: 70,
   110: 70,
-  93: 65,
-  96: 65
+  96: 70,
+  93: 65
 };
 
 const sameTargetBonus = {
