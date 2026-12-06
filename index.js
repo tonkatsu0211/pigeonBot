@@ -1191,8 +1191,8 @@ async function registerCommands() {
     help.toJSON(),
     finish.toJSON(),
     dice.toJSON(),
-    ping.toJSON(),
-    stream.toJSON()
+    ping.toJSON()/*,
+    stream.toJSON()*/
   ];
 
   if (entryPoint) {
