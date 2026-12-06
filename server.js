@@ -92,7 +92,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(405, { Allow: "GET, HEAD" });
     return res.end();
   }
-
+  console.log("[HTTP]", req.method, req.url);
   let url;
   let pathname;
   try {
