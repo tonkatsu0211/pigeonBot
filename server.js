@@ -206,8 +206,10 @@ start();
 
     res.writeHead(200, {
       "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
     });
+
     console.log("[Stream] HTML送信:", html.length, "bytes");
     res.end(req.method === "HEAD" ? undefined : html);
     return;
