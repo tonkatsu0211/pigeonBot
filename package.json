@@ -1,6 +1,6 @@
 {
   "name": "pigeonbot",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "ダーツのフィニッシュアレンジ等を案内するDiscord Bot「ぽっぽ」",
   "main": "index.js",
   "scripts": {
