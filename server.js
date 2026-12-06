@@ -109,7 +109,10 @@ const server = http.createServer(async (req, res) => {
     return res.end("ok");
   }
 
-    if (pathname === "/stream") {
+  if (
+    pathname === "/stream" ||
+    (pathname === "/" && url.searchParams.has("frame_id"))
+  ) {
     const clientId = JSON.stringify(process.env.DISCORD_CLIENT_ID || "");
 
     const html = `<!DOCTYPE html>
