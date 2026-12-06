@@ -138,6 +138,27 @@ const frame = document.getElementById("iframe");
 
 let discordSdk;
 
+async function getStreamUrl(channelId) {
+  for (let i = 0; i < 15; i++) {
+    const response = await fetch(
+      "/api/stream?channel_id=" + encodeURIComponent(channelId),
+      { cache: "no-store" }
+    );
+
+    if (response.ok) {
+      return await response.json();
+    }
+
+    if (response.status !== 404) {
+      throw new Error("URL取得失敗: HTTP " + response.status);
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+
+  throw new Error("配信URLの保存を確認できませんでした。");
+}
+
 async function start() {
   try {
     status.textContent = "SDKを読み込んでいます...";
@@ -158,16 +179,10 @@ async function start() {
 
     status.textContent = "配信URLを取得しています...";
 
-    const response = await fetch(
-      "/api/stream?channel_id=" + encodeURIComponent(channelId),
-      { cache: "no-store" }
-    );
-
-    if (!response.ok) {
-      throw new Error("URL取得失敗: HTTP " + response.status);
-    }
-
-    const data = await response.json();
+    const data = await getStreamUrl(channelId);
+    
+    frame.src = data.url;
+    status.textContent = "表示中: " + data.url;
 
     frame.src = data.url;
     status.textContent = "表示中: " + data.url;
