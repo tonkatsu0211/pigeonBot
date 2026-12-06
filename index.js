@@ -159,7 +159,7 @@ const sameTargetBonus = {
   secondDart: {
     sameNumber: 15,
     sameType: 4,
-    sameTarget: 70
+    sameTarget: 60
   },
   thirdDart: {
     sameNumber: 10,
