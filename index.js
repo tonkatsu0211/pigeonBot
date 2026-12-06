@@ -1308,6 +1308,31 @@ client.on("interactionCreate", async interaction => {
     }
 
     try {
+      const response = await fetch(
+        `https://discord.com/api/v10/interactions/${interaction.id}/${interaction.token}/callback`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            type: 12
+          }),
+          signal: AbortSignal.timeout(2000)
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          `Activity起動失敗: ${response.status} ${await response.text()}`
+        );
+      }
+    } catch (error) {
+      console.error("[Stream] Activity起動エラー:", error);
+      return;
+    }
+
+    try {
       await pool.query(
         `INSERT INTO stream_targets
           (channel_id, url, updated_by, updated_at)
@@ -1324,37 +1349,9 @@ client.on("interactionCreate", async interaction => {
         ]
       );
 
-      const response = await fetch(
-        `https://discord.com/api/v10/interactions/${interaction.id}/${interaction.token}/callback`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            type: 12
-          })
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `Activity起動失敗: ${response.status} ${await response.text()}`
-        );
-      }
-
-      console.log(
-        `[Stream] channel=${interaction.channelId} url=${target.toString()}`
-      );
+      console.log("[Stream] URL保存成功:", interaction.channelId);
     } catch (error) {
-      console.error("[Stream] エラー:", error);
-
-      if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({
-          content: "URLの保存またはActivityの起動に失敗しました。",
-          flags: MessageFlags.Ephemeral
-        }).catch(console.error);
-      }
+      console.error("[Stream] URL保存失敗:", error);
     }
   } else if (interaction.commandName === "dice") {
     const diceType = interaction.options.getString("dice", true).trim();
