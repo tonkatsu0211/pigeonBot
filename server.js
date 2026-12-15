@@ -103,7 +103,7 @@ const server = http.createServer(async (req, res) => {
     return res.end("Bad Request");
   }
 
-  // Render のヘルスチェック用
+  // ヘルスチェック用
   if (pathname === "/healthz") {
     res.writeHead(200, { "Content-Type": "text/plain" });
     return res.end("ok");
