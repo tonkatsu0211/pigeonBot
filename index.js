@@ -32,7 +32,7 @@ const pool = new Pool({
   statement_timeout: 10000
 });
 
-console.log("ぽっぽ v1.2.5");
+console.log("ぽっぽ v1.2.6");
 
 let lastTick = Date.now();
 setInterval(() => {
@@ -1384,9 +1384,40 @@ client.on("interactionCreate", async interaction => {
   } else if (interaction.commandName === "dice") {
     const diceType = interaction.options.getString("dice", true).trim();
     const ddMatch = diceType.match(/^dd(\d+)$/i);
-    const match = diceType.match(/^(\d+)d(\d+)([+-]\d+)?$/i);
     
-    if (!ddMatch && !match) {
+    if (ddMatch) {
+      const target = Number(ddMatch[1]);
+    
+      if (target < 1 || target > 100) {
+        await interaction.reply({
+          content: "ddの目標値は1〜100にしてください",
+          flags: MessageFlags.Ephemeral
+        });
+        return;
+      }
+    
+      const roll = Math.floor(Math.random() * 100) + 1;
+      const success = roll <= target;
+    
+      const embed = new EmbedBuilder()
+        .setColor(success ? 0x00ff00 : 0xff0000)
+        .setTitle(diceType)
+        .addFields({
+          name: "結果",
+          value: `${roll}（${success ? "成功" : "失敗"}）`,
+          inline: true
+        });
+    
+      await interaction.reply({ embeds: [embed] });
+      return;
+    }
+    
+    const tokens = diceType.match(/\d*d\d+|\d+|[+\-*]/gi);
+    
+    if (
+      !tokens ||
+      tokens.join("").toLowerCase() !== diceType.replace(/\s/g, "").toLowerCase()
+    ) {
       await interaction.reply({
         content: "diceの値が不正です",
         flags: MessageFlags.Ephemeral
@@ -1394,66 +1425,124 @@ client.on("interactionCreate", async interaction => {
       return;
     }
     
-    const isDD = Boolean(ddMatch);
-    const target = isDD ? Number(ddMatch[1]) : 0;
-    const count = isDD ? 1 : Number(match[1]);
-    const sides = isDD ? 100 : Number(match[2]);
-    const modifier = !isDD && match[3] ? Number(match[3]) : 0;
+    const normalized = tokens.join("").toLowerCase();
+    
+    if (normalized !== diceType.replace(/\s/g, "").toLowerCase()) {
+      await interaction.reply({
+        content: "diceの値が不正です",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+    
     const rolls = [];
-
-    if (count > 10000 || count < 1) {
+    const terms = [];
+    let diceCount = 0;
+    let diceSides = 0;
+    
+    for (const token of tokens) {
+      const match = token.match(/^(\d*)d(\d+)$/i);
+    
+      if (match) {
+        const count = match[1] === "" ? 1 : Number(match[1]);
+        const sides = Number(match[2]);
+    
+        if (count < 1 || count > 10000) {
+          await interaction.reply({
+            content: "diceの個数は1〜10000個にしてください",
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
+    
+        if (sides < 1 || sides > 1000000) {
+          await interaction.reply({
+            content: "diceの面数は1〜1000000にしてください",
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
+    
+        diceCount += count;
+    
+        if (diceCount > 10000) {
+          await interaction.reply({
+            content: "合計のdiceの個数は10000個までにしてください",
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
+    
+        const result = [];
+    
+        for (let i = 0; i < count; i++) {
+          result.push(Math.floor(Math.random() * sides) + 1);
+        }
+    
+        rolls.push(result);
+        terms.push(result.reduce((sum, value) => sum + value, 0));
+        diceSides += sides;
+      } else {
+        terms.push(Number(token));
+      }
+    }
+    
+    // 数式の構文チェック
+    const expression = tokens.map((token, i) => {
+      if (/^[+\-*]$/.test(token)) return token;
+      return String(terms.shift());
+    }).join("");
+    
+    if (
+      /[+\-*]{2,}/.test(expression) ||
+      /^[+*]/.test(expression) ||
+      /[+\-*]$/.test(expression)
+    ) {
       await interaction.reply({
-        content: "diceの個数は1〜10000個にしてください",
+        content: "diceの式が不正です",
         flags: MessageFlags.Ephemeral
       });
-   
       return;
     }
-    if (sides > 1000000 || sides < 1) {
+    
+    let total;
+    
+    try {
+      total = Function(`"use strict"; return (${expression});`)();
+    } catch {
       await interaction.reply({
-        content: "diceの面数は1〜1000000にしてください",
+        content: "diceの式が不正です",
         flags: MessageFlags.Ephemeral
       });
-
       return;
     }
-
-    for (let i = 0; i < count; i++) {
-      rolls.push(
-        Math.floor(Math.random() * sides) + 1
-      );
+    
+    if (!Number.isFinite(total)) {
+      await interaction.reply({
+        content: "計算結果が不正です",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
     }
-
-    const total =
-      rolls.reduce((sum, value) => sum + value, 0) +
-      modifier;
-    const rollText = rolls.join(", ");
-
-    let success = false;
-    if (isDD) success = rolls[0] <= target;
-
+    
     const embed = new EmbedBuilder()
-      .setColor(isDD && !success ? 0xff0000 : 0x00ff00)
-      .setTitle(diceType);
-    
-    if (isDD) {
-      embed.addFields({
+      .setColor(0x00ff00)
+      .setTitle(diceType)
+      .addFields({
         name: "結果",
-        value: `${rolls[0]}（${success ? "成功" : "失敗"}）`,
-        inline: true
-      });
-    } else {
-      embed.addFields({
-        name: "結果",
-        value: count === 1 ? String(total) : rollText,
+        value: String(total),
         inline: true
       });
     
-      if (count > 1) {
+    let rollIndex = 0;
+    
+    for (const token of tokens) {
+      if (/^\d*d\d+$/i.test(token)) {
+        const result = rolls[rollIndex++];
         embed.addFields({
-          name: "合計",
-          value: String(total),
-          inline: true
+          name: token,
+          value: result.join(", "),
+          inline: false
         });
       }
     }
