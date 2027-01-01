@@ -1654,8 +1654,7 @@ client.on("interactionCreate", async interaction => {
     const websocketPing = client.ws.ping;
 
     await interaction.reply({
-      content: `Pong!(${websocketPing}ms)\n` +
-        `-# ぽっぽ v${version}`
+      content: `Pong!(${websocketPing}ms)\n-# ぽっぽ v${version}`
     });
   } else {
     return;
