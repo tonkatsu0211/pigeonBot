@@ -37,7 +37,9 @@ pool.on("error", (error) => {
   console.error("[DB] Pool error cause:", error.cause);
 });
 
-console.log("ぽっぽ v1.2.6b");
+const version = "1.2.7";
+
+console.log(`ぽっぽ v${version}`);
 
 let lastTick = Date.now();
 setInterval(() => {
@@ -1535,11 +1537,11 @@ client.on("interactionCreate", async interaction => {
       .setTitle(diceType)
       .addFields({
         name: "結果",
-        value: count === 1 ? String(total) : rollText,
+        value: rolls.length === 1 ? String(total) : rollText,
         inline: true
       });
     
-    if (count > 1) {
+    if (rolls.length > 1) {
       embed.addFields({
         name: "合計",
         value: String(total),
@@ -1550,7 +1552,7 @@ client.on("interactionCreate", async interaction => {
     await interaction.reply({
       embeds: [embed]
     });
-  /*} else if (
+/*} else if (
     interaction.commandName === "dl1handicap" ||
     interaction.commandName === "dl2handicap"
   ) {
@@ -1652,7 +1654,8 @@ client.on("interactionCreate", async interaction => {
     const websocketPing = client.ws.ping;
 
     await interaction.reply({
-      content: `Pong!(${websocketPing}ms)`
+      content: `Pong!(${websocketPing}ms)` +
+        `-# ぽっぽ v${version}`
     });
   } else {
     return;
