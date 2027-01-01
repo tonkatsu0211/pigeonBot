@@ -1432,20 +1432,10 @@ client.on("interactionCreate", async interaction => {
       return;
     }
     
-    const normalized = tokens.join("").toLowerCase();
-    
-    if (normalized !== diceType.replace(/\s/g, "").toLowerCase()) {
-      await interaction.reply({
-        content: "diceの値が不正です",
-        flags: MessageFlags.Ephemeral
-      });
-      return;
-    }
-    
     const rolls = [];
     const terms = [];
+    const rollTexts = [];
     let diceCount = 0;
-    let diceSides = 0;
     
     for (const token of tokens) {
       const match = token.match(/^(\d*)d(\d+)$/i);
@@ -1488,17 +1478,24 @@ client.on("interactionCreate", async interaction => {
     
         rolls.push(result);
         terms.push(result.reduce((sum, value) => sum + value, 0));
-        diceSides += sides;
+        rollTexts.push(`${token}: ${result.join(", ")}`);
       } else {
         terms.push(Number(token));
       }
     }
     
-    // 数式の構文チェック
-    const expression = tokens.map((token, i) => {
-      if (/^[+\-*]$/.test(token)) return token;
-      return String(terms.shift());
-    }).join("");
+    const expressionParts = [];
+    let termIndex = 0;
+    
+    for (const token of tokens) {
+      if (/^[+\-*]$/.test(token)) {
+        expressionParts.push(token);
+      } else {
+        expressionParts.push(String(terms[termIndex++]));
+      }
+    }
+    
+    const expression = expressionParts.join("");
     
     if (
       /[+\-*]{2,}/.test(expression) ||
@@ -1512,16 +1509,40 @@ client.on("interactionCreate", async interaction => {
       return;
     }
     
-    let total;
+    const values = [];
+    const operators = [];
+    let number = "";
     
-    try {
-      total = Function(`"use strict"; return (${expression});`)();
-    } catch {
-      await interaction.reply({
-        content: "diceの式が不正です",
-        flags: MessageFlags.Ephemeral
-      });
-      return;
+    for (const char of expression) {
+      if (/[0-9.]/.test(char)) {
+        number += char;
+      } else {
+        values.push(Number(number));
+        number = "";
+        operators.push(char);
+      }
+    }
+    
+    values.push(Number(number));
+    
+    for (let i = 0; i < operators.length;) {
+      if (operators[i] === "*") {
+        values[i] *= values[i + 1];
+        values.splice(i + 1, 1);
+        operators.splice(i, 1);
+      } else {
+        i++;
+      }
+    }
+    
+    let total = values[0];
+    
+    for (let i = 0; i < operators.length; i++) {
+      if (operators[i] === "+") {
+        total += values[i + 1];
+      } else {
+        total -= values[i + 1];
+      }
     }
     
     if (!Number.isFinite(total)) {
@@ -1532,16 +1553,18 @@ client.on("interactionCreate", async interaction => {
       return;
     }
     
+    const rollText = rollTexts.join("\n");
+    
     const embed = new EmbedBuilder()
       .setColor(0x00ff00)
       .setTitle(diceType)
       .addFields({
         name: "結果",
-        value: rolls.length === 1 ? String(total) : rollText,
+        value: diceCount === 1 ? String(total) : rollText,
         inline: true
       });
     
-    if (rolls.length > 1) {
+    if (diceCount > 1) {
       embed.addFields({
         name: "合計",
         value: String(total),
