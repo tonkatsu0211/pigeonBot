@@ -1514,13 +1514,35 @@ client.on("interactionCreate", async interaction => {
     let number = "";
     
     for (const char of expression) {
-      if (/[0-9.]/.test(char)) {
+      if (/[0-9]/.test(char)) {
         number += char;
-      } else {
+      } else if (char === "+" || char === "-" || char === "*") {
+        if (number === "") {
+          await interaction.reply({
+            content: "diceの式が不正です",
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
+    
         values.push(Number(number));
         number = "";
         operators.push(char);
+      } else {
+        await interaction.reply({
+          content: "diceの式が不正です",
+          flags: MessageFlags.Ephemeral
+        });
+        return;
       }
+    }
+    
+    if (number === "") {
+      await interaction.reply({
+        content: "diceの式が不正です",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
     }
     
     values.push(Number(number));
@@ -1543,7 +1565,7 @@ client.on("interactionCreate", async interaction => {
       } else {
         total -= values[i + 1];
       }
-    }    
+    }
     if (!Number.isFinite(total)) {
       await interaction.reply({
         content: "計算結果が不正です",
