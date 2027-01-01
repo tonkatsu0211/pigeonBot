@@ -1533,25 +1533,19 @@ client.on("interactionCreate", async interaction => {
     const embed = new EmbedBuilder()
       .setColor(0x00ff00)
       .setTitle(diceType)
+      .addFields({
+        name: "結果",
+        value: count === 1 ? String(total) : rollText,
+        inline: true
+      });
     
-    let rollIndex = 0;
-    
-    for (const token of tokens) {
-      if (/^\d*d\d+$/i.test(token)) {
-        const result = rolls[rollIndex++];
-        embed.addFields({
-          name: token,
-          value: result.join(", "),
-          inline: false
-        });
-      }
+    if (count > 1) {
+      embed.addFields({
+        name: "合計",
+        value: String(total),
+        inline: true
+      });
     }
-
-    embed.addFields({
-      name: "結果",
-      value: String(total),
-      inline: true
-    });
     
     await interaction.reply({
       embeds: [embed]
