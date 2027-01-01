@@ -37,7 +37,7 @@ pool.on("error", (error) => {
   console.error("[DB] Pool error cause:", error.cause);
 });
 
-const version = "1.2.7";
+const version = "1.2.7a";
 
 console.log(`ぽっぽ v${version}`);
 
