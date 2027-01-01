@@ -1719,45 +1719,43 @@ client.on("messageCreate", async message => {
 });
 
 async function start() {
-  if (!DATABASE_URL) {
-    throw new Error("DATABASE_URLを設定してください。");
-  }
-
+  if (DATABASE_URL) {
     console.log("[DB] Neonへの接続を確認しています...");
-
-  let client;
-
-  try {
-    client = await pool.connect();
-    console.log("[DB] PostgreSQL接続が確立しました。");
-
-    const result = await client.query("SELECT NOW()");
-    console.log("[DB] SQL実行に成功しました。", result.rows[0]);
-
-    client.release();
-    client = null;
-  } catch (error) {
-    if (client) {
-      client.release(error);
+  
+    let client;
+  
+    try {
+      client = await pool.connect();
+      console.log("[DB] PostgreSQL接続が確立しました。");
+  
+      const result = await client.query("SELECT NOW()");
+      console.log("[DB] SQL実行に成功しました。", result.rows[0]);
+  
+      client.release();
       client = null;
+    } catch (error) {
+      if (client) {
+        client.release(error);
+        client = null;
+      }
+  
+      console.error("[DB] 接続確認に失敗しました。");
+      console.error("[DB] name:", error.name);
+      console.error("[DB] code:", error.code);
+      console.error("[DB] cause:", error.cause);
+      console.error("[DB] error:", error);
+      throw error;
     }
-
-    console.error("[DB] 接続確認に失敗しました。");
-    console.error("[DB] name:", error.name);
-    console.error("[DB] code:", error.code);
-    console.error("[DB] cause:", error.cause);
-    console.error("[DB] error:", error);
-    throw error;
+  
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS stream_targets (
+        channel_id TEXT PRIMARY KEY,
+        url TEXT NOT NULL,
+        updated_by TEXT NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
   }
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS stream_targets (
-      channel_id TEXT PRIMARY KEY,
-      url TEXT NOT NULL,
-      updated_by TEXT NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `);
 
   await registerCommands();
   await client.login(TOKEN);
