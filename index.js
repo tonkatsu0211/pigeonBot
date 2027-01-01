@@ -37,7 +37,7 @@ pool.on("error", (error) => {
   console.error("[DB] Pool error cause:", error.cause);
 });
 
-const version = "1.2.7a";
+const version = "1.2.7b";
 
 console.log(`ぽっぽ v${version}`);
 
@@ -1543,8 +1543,7 @@ client.on("interactionCreate", async interaction => {
       } else {
         total -= values[i + 1];
       }
-    }
-    
+    }    
     if (!Number.isFinite(total)) {
       await interaction.reply({
         content: "計算結果が不正です",
