@@ -1478,7 +1478,7 @@ client.on("interactionCreate", async interaction => {
     
         rolls.push(result);
         terms.push(result.reduce((sum, value) => sum + value, 0));
-        rollTexts.push(`${token}: ${result.join(", ")}`);
+        rollTexts.push(`${result.join(", ")}`);
       } else {
         terms.push(Number(token));
       }
