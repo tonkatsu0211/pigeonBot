@@ -32,6 +32,11 @@ const pool = new Pool({
   statement_timeout: 10000
 });
 
+pool.on("error", (error) => {
+  console.error("[DB] Pool error:", error);
+  console.error("[DB] Pool error cause:", error.cause);
+});
+
 console.log("ぽっぽ v1.2.6");
 
 let lastTick = Date.now();
@@ -1718,17 +1723,30 @@ async function start() {
     throw new Error("DATABASE_URLを設定してください。");
   }
 
-  console.log("[DB] Neonへの接続を確認しています...");
+    console.log("[DB] Neonへの接続を確認しています...");
+
+  let client;
 
   try {
-    const result = await pool.query("SELECT NOW()");
-    console.log("[DB] Neonへの接続に成功しました。", result.rows[0]);
+    client = await pool.connect();
+    console.log("[DB] PostgreSQL接続が確立しました。");
+
+    const result = await client.query("SELECT NOW()");
+    console.log("[DB] SQL実行に成功しました。", result.rows[0]);
+
+    client.release();
+    client = null;
   } catch (error) {
+    if (client) {
+      client.release(error);
+      client = null;
+    }
+
     console.error("[DB] 接続確認に失敗しました。");
+    console.error("[DB] name:", error.name);
     console.error("[DB] code:", error.code);
-    console.error("[DB] message:", error.message);
-    console.error("[DB] detail:", error.detail);
-    console.error("[DB] stack:", error.stack);
+    console.error("[DB] cause:", error.cause);
+    console.error("[DB] error:", error);
     throw error;
   }
 
