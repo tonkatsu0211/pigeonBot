@@ -1717,12 +1717,21 @@ async function start() {
   if (!DATABASE_URL) {
     throw new Error("DATABASE_URLを設定してください。");
   }
-  
+
   console.log("[DB] Neonへの接続を確認しています...");
 
-  await pool.query("SELECT 1");
-  
-  console.log("[DB] Neonへの接続に成功しました。");
+  try {
+    const result = await pool.query("SELECT NOW()");
+    console.log("[DB] Neonへの接続に成功しました。", result.rows[0]);
+  } catch (error) {
+    console.error("[DB] 接続確認に失敗しました。");
+    console.error("[DB] code:", error.code);
+    console.error("[DB] message:", error.message);
+    console.error("[DB] detail:", error.detail);
+    console.error("[DB] stack:", error.stack);
+    throw error;
+  }
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS stream_targets (
       channel_id TEXT PRIMARY KEY,
