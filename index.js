@@ -37,7 +37,7 @@ pool.on("error", (error) => {
   console.error("[DB] Pool error cause:", error.cause);
 });
 
-console.log("ぽっぽ v1.2.6");
+console.log("ぽっぽ v1.2.6a");
 
 let lastTick = Date.now();
 setInterval(() => {
