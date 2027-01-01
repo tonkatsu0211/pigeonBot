@@ -37,7 +37,7 @@ pool.on("error", (error) => {
   console.error("[DB] Pool error cause:", error.cause);
 });
 
-console.log("ぽっぽ v1.2.6a");
+console.log("ぽっぽ v1.2.6b");
 
 let lastTick = Date.now();
 setInterval(() => {
@@ -1533,11 +1533,6 @@ client.on("interactionCreate", async interaction => {
     const embed = new EmbedBuilder()
       .setColor(0x00ff00)
       .setTitle(diceType)
-      .addFields({
-        name: "結果",
-        value: String(total),
-        inline: true
-      });
     
     let rollIndex = 0;
     
@@ -1551,6 +1546,12 @@ client.on("interactionCreate", async interaction => {
         });
       }
     }
+
+    embed.addFields({
+      name: "結果",
+      value: String(total),
+      inline: true
+    });
     
     await interaction.reply({
       embeds: [embed]
