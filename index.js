@@ -1479,7 +1479,7 @@ client.on("interactionCreate", async interaction => {
         rolls.push(result);
         terms.push(result.reduce((sum, value) => sum + value, 0));
         rollTexts.push(`${result.join(", ")}`);
-      } else {
+      } else if (/^\d+$/.test(token)) {
         terms.push(Number(token));
       }
     }
